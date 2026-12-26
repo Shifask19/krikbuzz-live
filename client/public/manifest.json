@@ -1,0 +1,12 @@
+{
+  "name": "KrikBuzz Live",
+  "short_name": "KrikBuzz",
+  "description": "Real-time cricket match centre",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a2540",
+  "theme_color": "#0a2540",
+  "icons": [
+    { "src": "/cricket.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

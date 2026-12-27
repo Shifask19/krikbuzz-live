@@ -7,8 +7,17 @@ export default defineConfig({
     port: 5173,
     hmr: { port: 5173 },
     proxy: {
-      '/api': { target: 'http://localhost:4000', changeOrigin: true },
-      '/ws': { target: 'http://localhost:4000', changeOrigin: true, ws: true },
+      '/api': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/ws': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+        secure: false,
+        ws: true,
+      },
     },
   },
   build: { outDir: 'dist' },

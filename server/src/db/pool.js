@@ -16,7 +16,7 @@ function getPool() {
       : false,
     max: 20,
     idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 10000,
+    connectionTimeoutMillis: 5000,
   });
   _pool.on('error', (err) => {
     console.error('[DB] Unexpected pool error:', err.message);

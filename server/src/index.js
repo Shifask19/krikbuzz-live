@@ -49,8 +49,19 @@ app.use((err, req, res, _next) => {
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 async function boot() {
-  // DB schema
-  await initSchema();
+  // DB schema – retry up to 10 times so the server survives a slow Postgres start
+  const MAX_RETRIES = 10;
+  const RETRY_DELAY_MS = 3000;
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      await initSchema();
+      break;
+    } catch (e) {
+      if (attempt === MAX_RETRIES) throw e;
+      console.warn(`[Boot] DB not ready (attempt ${attempt}/${MAX_RETRIES}): ${e.message}. Retrying in ${RETRY_DELAY_MS / 1000}s…`);
+      await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+    }
+  }
 
   // Seed admin account
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@krikbuzz.live').toLowerCase();
@@ -66,7 +77,7 @@ async function boot() {
     console.log(`[Boot] Admin created: ${adminEmail}`);
   }
 
-  // Redis
+  // Redis (non-fatal – falls back to in-process mode automatically)
   await connectRedis();
 
   // WebSocket

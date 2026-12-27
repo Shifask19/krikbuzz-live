@@ -36,7 +36,7 @@ export GEMINI_API_KEY=your_key_here
 # 3. Start everything
 docker compose up --build
 
-# App:    http://localhost:3000
+# App:    http://localhost:4001
 # API:    http://localhost:4000/api/health
 ```
 
@@ -63,7 +63,7 @@ npm run dev                 # nodemon, port 4000
 ```bash
 cd client
 npm install
-npm run dev                 # Vite, port 3000  (proxies /api and /ws to :4000)
+npm run dev                 # Vite, port 5173  (proxies /api and /ws to :4000)
 ```
 
 ### Admin account

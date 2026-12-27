@@ -8,16 +8,26 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 let genAI = null;
 let model = null;
+let aiDisabled = false; // set true after first permanent failure (bad key, quota, etc.)
+
+const PLACEHOLDER_KEYS = new Set(['your_gemini_api_key_here', '', 'change_me']);
 
 function getModel() {
+  if (aiDisabled) return null;
   if (model) return model;
-  if (!process.env.GEMINI_API_KEY) return null;
+  const key = process.env.GEMINI_API_KEY || '';
+  if (!key || PLACEHOLDER_KEYS.has(key.trim())) {
+    console.log('[AI] No valid GEMINI_API_KEY – using template commentary (set key in .env to enable AI)');
+    aiDisabled = true;
+    return null;
+  }
   try {
-    genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    genAI = new GoogleGenerativeAI(key);
     model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
     return model;
   } catch (e) {
     console.warn('[AI] Could not init Gemini:', e.message);
+    aiDisabled = true;
     return null;
   }
 }
@@ -32,7 +42,16 @@ async function safeGenerate(prompt, maxTokens = 150) {
     });
     return result.response.text().trim();
   } catch (e) {
-    console.warn('[AI] Generate error:', e.message);
+    // Disable AI on permanent errors (invalid key, quota exceeded) to stop log spam
+    const msg = e.message || '';
+    const permanent = msg.includes('API_KEY_INVALID') || msg.includes('PERMISSION_DENIED') || msg.includes('quota');
+    if (permanent) {
+      console.warn('[AI] Disabling Gemini (permanent error):', msg.split('\n')[0]);
+      aiDisabled = true;
+      model = null;
+    } else {
+      console.warn('[AI] Generate error:', msg.split('\n')[0]);
+    }
     return null;
   }
 }

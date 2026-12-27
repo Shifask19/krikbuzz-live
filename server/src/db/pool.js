@@ -30,7 +30,7 @@ async function query(text, params) {
   try {
     const res = await pool.query(text, params);
     const duration = Date.now() - start;
-    if (duration > 500) {
+    if (duration > 1000) {
       console.warn(`[DB] Slow query (${duration}ms): ${text.slice(0, 80)}`);
     }
     return res;

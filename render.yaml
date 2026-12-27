@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: krikbuzz-server
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        sync: false   # you paste this from Supabase
+      - key: REDIS_URL
+        sync: false   # you paste this from Upstash
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false   # your Vercel client URL

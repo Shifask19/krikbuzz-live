@@ -17,8 +17,14 @@ async function connect() {
     return;
   }
   try {
-    publisher = createClient({ url: process.env.REDIS_URL });
-    subscriber = createClient({ url: process.env.REDIS_URL });
+    // Upstash and other TLS Redis providers use rediss:// — handle both
+    const isTLS = process.env.REDIS_URL.startsWith('rediss://');
+    const clientOpts = {
+      url: process.env.REDIS_URL,
+      ...(isTLS && { socket: { tls: true, rejectUnauthorized: false } }),
+    };
+    publisher = createClient(clientOpts);
+    subscriber = createClient(clientOpts);
 
     publisher.on('error', (e) => console.warn('[Redis publisher]', e.message));
     subscriber.on('error', (e) => console.warn('[Redis subscriber]', e.message));
